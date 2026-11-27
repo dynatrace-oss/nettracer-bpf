@@ -216,14 +216,15 @@ std::ostream& operator<<(std::ostream& os, const ipv6_tuple_t& tup) {
 	return os;
 }
 
-std::string short_num(uint64_t v) {
+std::string short_num(uint64_t v, std::string_view unit) {
+	std::string_view separator =  unit.empty() ? "" : " ";
 	if (v < 1000)
-		return fmt::format("{}", v);
+		return fmt::format("{}{}{}", v, separator, unit);
 	if (v < 1'000'000)
-		return fmt::format("{:.1f}K", v / 1e3);
+		return fmt::format("{:.1f}{}K{}", v / 1e3, separator, unit);
 	if (v < 1'000'000'000)
-		return fmt::format("{:.1f}M", v / 1e6);
-	return fmt::format("{:.1f}G", v / 1e9);
+		return fmt::format("{:.1f}{}M{}", v / 1e6, separator, unit);
+	return fmt::format("{:.1f}{}G{}", v / 1e9, separator, unit);
 }
 
 #define PRINT_BIT(field) ((s.field) ? "1" : "0")

@@ -183,3 +183,20 @@ TEST(HumanReadableTests, printUint64) {
 	EXPECT_EQ(result, "123456.8G");
 }
 
+TEST(HumanReadableTests, printUint64WithUnit) {
+	uint64_t var = 123;
+	std::string result = short_num(var ,"B/s");
+	EXPECT_EQ(result, "123 B/s");
+	var = 123456;
+	result = short_num(var, "B/s");
+	EXPECT_EQ(result, "123.5 KB/s");
+	var = 123456789;
+	result = short_num(var, "B/s");
+	EXPECT_EQ(result, "123.5 MB/s");
+	var = 123456789123;
+	result = short_num(var, "B/s");
+	EXPECT_EQ(result, "123.5 GB/s");
+	var = 123456789123123;
+	result = short_num(var, "B/s");
+	EXPECT_EQ(result, "123456.8 GB/s");
+}

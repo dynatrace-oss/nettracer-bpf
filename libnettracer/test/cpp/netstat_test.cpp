@@ -28,8 +28,8 @@ using testing::Return;
 
 class TestNetStat : public NetStat {
 public:
-	explicit TestNetStat(config::ExitCtrl& e, bool inc, bpf::BPFMapsWrapper* mapsWrapper, std::ostream* os)
-		: NetStat(e, inc, false, false) {
+	explicit TestNetStat(config::ExitCtrl& e, bpf::BPFMapsWrapper* mapsWrapper, std::ostream* os, config::Configuration& c)
+		: NetStat(e, c) {
 		this->mapsWrapper = mapsWrapper;
 		this->os = os;
 	}
@@ -64,8 +64,8 @@ protected:
 		netstat.reset();
 	}
 
-	void setUpNetStat(bool incremental = false) {
-		netstat = std::make_unique<TestNetStat>(*exitCtrl, incremental, &mockMapsWrapper, os.get());
+	void setUpNetStat() {
+		netstat = std::make_unique<TestNetStat>(*exitCtrl, &mockMapsWrapper, os.get(), config);
 	}
 	
 	template<typename Tuple>
@@ -109,6 +109,7 @@ protected:
 		EXPECT_EQ(netstatTCPStats.rtt_var, bpfMapTCPStats.rtt_var);
 	}
 
+	config::Configuration config;
 	std::unique_ptr<config::ExitCtrl> exitCtrl;
 	std::unique_ptr<std::ostringstream> os;
 	std::unique_ptr<TestNetStat> netstat;
@@ -295,4 +296,40 @@ TEST_F(NetStatTest, printClientsandServers) {
 	auto str = os->str();
 	size_t newlines = std::count(str.begin(), str.end(), '\n');
 	EXPECT_EQ(newlines, 2u);
+}
+
+static std::size_t countFields(const std::string& str) {
+	std::istringstream iss(str);
+	std::string field;
+	std::size_t count = 0;
+
+	while (iss >> field)
+		++count;
+
+	return count;
+}
+
+TEST_F(NetStatTest, printClientsandServersWithThroughputConfigured) {
+	setUpNetStat();
+	config.setThroughput(false);
+	ipv4_tuple_t sock{};
+	sock.sport = 22;
+	sock.netns = 11;
+	sock.dport = 22;
+	sock.saddr = 0x11;
+	sock.daddr = 0x66;
+	EXPECT_CALL(*netstat, getCurrentTimeFromSystemClock).Times(2);
+	std::unordered_map<ipv4_tuple_t, netstat::Connection>& aggr = netstat->connections<ipv4_tuple_t>();
+	aggr.emplace(sock, netstat::Connection{10, 12, State{.Established = 1}});
+	netstat->print_to_pipe();
+	auto str = os->str();
+	size_t newlines = countFields(str);
+	constexpr auto fieldsCount = 19u;
+	EXPECT_EQ(newlines, fieldsCount);
+	config.setThroughput(true);
+	os->str("");
+	netstat->print_to_pipe();
+	str = os->str();
+	newlines = countFields(str);
+	EXPECT_EQ(newlines, fieldsCount + 1);
 }

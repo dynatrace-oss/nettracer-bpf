@@ -38,6 +38,7 @@ class Configuration {
 	bool disableEvents{false};
 	bool testrun{false};
 	bool deltaMode{false};
+	bool throughput{false};
 	po::options_description getOptionsDescription();
 	po::variables_map parseArgsFile(const std::filesystem::path& argsFilePath);
 	bool setUpLogging() const;
@@ -77,11 +78,17 @@ public:
 	bool connectivityEnabled() const {
 		return connectivity;
 	}
-	void disableConnectivity() {
-		connectivity = false;
+	void setConnectivity(bool val) {
+		connectivity = val;
+	}
+	void setThroughput(bool val) {
+		throughput = val;
 	}
 	std::string bpfType() const {
 		return variablesMap["bpf"].as<std::string>();
+	}
+	bool throughputEnabled() const {
+		return throughput;
 	}
 };
 }
