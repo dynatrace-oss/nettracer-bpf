@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <gtest/gtest.h>
 #include <memory>
+#include <spdlog/sinks/null_sink.h>
 #include <sstream>
 
 using namespace netstat;
@@ -66,6 +67,11 @@ protected:
 		sock6.saddr_l = 0x2222;
 		sock6.daddr_h = 0x6611;
 		sock6.daddr_l = 0x6622;
+
+		spdlog::drop(logging::LOGGER_NAME);
+		auto sink = std::make_shared<spdlog::sinks::null_sink_mt>();
+		auto logger = std::make_shared<spdlog::logger>(logging::LOGGER_NAME, sink);
+		spdlog::register_logger(logger);
 	}
 
 	void TearDown() override {

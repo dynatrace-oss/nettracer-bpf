@@ -316,6 +316,7 @@ void NetStat::set_prev_metrics() {
 
 template <typename IPTYPE>
 void NetStat::print(std::optional<ConnKind> kind) {
+	auto logger = logging::getLogger();
 	std::unique_lock lock(mx_aggr);
 	const std::unordered_map<IPTYPE, Connection> aggr = connections<IPTYPE>();
 	clean_closed<IPTYPE>(kind);
@@ -353,7 +354,7 @@ void NetStat::print(std::optional<ConnKind> kind) {
 			start_sec = duration_cast<seconds>(it->second.start.time_since_epoch()).count();
 			duration_sec = duration.count();
 		} else {
-			LOG_WARN("Unknown server for {}", to_string(it->first));
+			logger->warn("Unknown server for {}", to_string(it->first));
 		}
 
 		buf << " " << start_sec << " " << duration_sec;
@@ -362,7 +363,9 @@ void NetStat::print(std::optional<ConnKind> kind) {
 		}
 
 		*os << buf.str() << std::endl;
-		LOG_TRACE(buf.str());
+		if (logger->should_log(spdlog::level::trace)) {
+			logger->trace(buf.str());
+		}
 	}
 }
 
