@@ -83,7 +83,7 @@ void ConnectivityStats::aggregateImpl() {
 	for (auto& [tup, stats] : aggr) {
 		auto skey = createServerKey(tup);
 		auto& statsExt = servers<IPTYPE>()[skey];
-		statsExt.addStats(calc_delta(stats.curr, stats.prev, tup));
+		statsExt.aggregateStats(calc_delta(stats.curr, stats.prev, tup));
 		if (stats.pid != 0) {
 			statsExt.pid = stats.pid;
 		}

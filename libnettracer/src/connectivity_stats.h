@@ -92,7 +92,7 @@ struct ServerStats : public Stats {
 	uint32_t connection_resets = 0;
 	uint32_t connection_timeouts = 0;
 
-	void addStats(const Stats& conn) {
+	void aggregateStats(const Stats& conn) {
 		bytes_sent += conn.bytes_sent;
 		bytes_received += conn.bytes_received;
 		pkts_sent += conn.pkts_sent;
@@ -100,7 +100,7 @@ struct ServerStats : public Stats {
 		pkts_retrans += conn.pkts_retrans;
 		rtt = std::max(rtt, conn.rtt);
 		rtt_var = std::max(rtt_var, conn.rtt_var);
-		throughput = std::max(throughput, conn.throughput);
+		throughput += conn.throughput; // gauge sum aggregated
 	}
 };
 
