@@ -13,11 +13,12 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-#include <gtest/gtest.h>
+#include "bpf_maps_processing_testing.h"
 #include "configuration.h"
 #include "netstat.h"
-#include "bpf_maps_processing_testing.h"
 #include <fmt/core.h>
+#include <gtest/gtest.h>
+#include <spdlog/sinks/null_sink.h>
 #include <algorithm>
 #include <memory>
 #include <sstream>
@@ -56,11 +57,15 @@ protected:
 
 		exitCtrl = std::make_unique<config::ExitCtrl>();
 		os = std::make_unique<std::ostringstream>();
+
+		spdlog::drop(logging::LOGGER_NAME);
+		auto sink = std::make_shared<spdlog::sinks::null_sink_mt>();
+		auto logger = std::make_shared<spdlog::logger>(logging::LOGGER_NAME, sink);
+		spdlog::register_logger(logger);
 	}
 
 	void TearDown() override {
 		BPFMapsProcessingTest::TearDown();
-
 		netstat.reset();
 	}
 
